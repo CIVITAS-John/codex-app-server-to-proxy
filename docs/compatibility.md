@@ -50,3 +50,9 @@ Child-agent starts can arrive as `subAgentActivity` instead of `spawnAgent`. The
 The default `npm run check` gate is deterministic and offline. It checks generated protocol drift, types, translation, and failure paths; `npm run test:package` separately checks the packed CLI offline. Neither gate can prove model choices, authentication against a real account, or remote npm publication. The separately selected live configuration uses `gpt-6-luna`, runs serially, and caps the core contract at 32 deduplicated upstream responses plus two for the system-prompt contract. The release checklist tracks external CI, registry, and live evidence separately. Do not infer a normal model-call count from the ceiling. See [live test instructions](development.md#live-contract-tests) and [release checklist](../RELEASE.md).
 
 When changing the Codex pin, use the repository's `update-codex` workflow, inspect the generated diff and the behavior boundaries above, run the offline and packed-package gates, and record the compatibility and persistence decision here. Live verification remains an explicit, separately budgeted action.
+
+## GPT-6.3 Astra review
+
+On 2026-12-11, the pinned app-server reported `gpt-6.3-astra` as visible and default with a signed-in ChatGPT account. An isolated Codex home wrote a fresh `0.177.3` remote catalog containing the same model. This distinguishes account discovery from the [bundled default](https://github.com/openai/codex/releases/tag/rust-v0.177.3), which can appear after a failed remote fetch. The check started no thread or turn and made zero model calls.
+
+Inference and direct tool batching for Astra remain unverified. The current proxy reasoning effort allowlist does not include `persistent`.
