@@ -6,6 +6,10 @@ import { listenForAbort, withDeadline } from "../core/abort.js";
 
 /** Minimal account/read fields used by the authentication flow. */
 type AccountResponse = { account?: unknown; requiresOpenaiAuth?: boolean };
+
+/** Permanent refresh failures reported by the pinned app-server as JSON-RPC internal errors. */
+const REFRESH_REJECTED =
+  /^Your access token could not be refreshed(?: because your refresh token (?:has expired|was already used|was revoked))?\. Please log out and sign in again\.$/u;
 /** Supported account/login/start response variants. */
 type LoginResponse =
   | { type: "chatgpt"; loginId: string; authUrl: string }
@@ -41,8 +45,14 @@ export async function ensureAuthenticated(
   try {
     account = await readAccount(options);
   } catch (error) {
-    if (!(error instanceof RpcError)) throw error;
-    // An RPC error proves the server is alive but its stored credentials are not.
+    // The same RPC code also reports workspace routing and policy failures.
+    // Only a confirmed refresh rejection justifies clearing the stored login.
+    if (
+      !(error instanceof RpcError) ||
+      error.rpcCode !== -32603 ||
+      !REFRESH_REJECTED.test(error.message)
+    )
+      throw error;
     options.log("warn", "codex_auth_unusable", { rpc_code: error.rpcCode });
     options.log("debug", "codex_auth_unusable_detail", {
       error: error.message,

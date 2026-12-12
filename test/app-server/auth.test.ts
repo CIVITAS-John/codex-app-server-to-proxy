@@ -25,9 +25,14 @@ type LoginKind =
   | "stall-read"
   | "stall-start"
   | "close"
+  | "workspace-routing-error"
   | "refresh-error"
   | "refresh-error-logout-fails"
   | "refresh-error-still-unauthenticated";
+
+/** Synthetic account error with the pinned app-server's permanent rejection wording. */
+const rejectedRefresh =
+  "Your access token could not be refreshed because your refresh token was already used. Please log out and sign in again.";
 
 /** Creates an in-memory app-server authentication transport. */
 function fakeRpc(
@@ -56,14 +61,15 @@ function fakeRpc(
         if (kind === "stall-read") continue;
         readCount += 1;
         if (
-          (kind === "refresh-error" ||
+          kind === "workspace-routing-error" ||
+          ((kind === "refresh-error" ||
             kind === "refresh-error-logout-fails" ||
             kind === "refresh-error-still-unauthenticated") &&
-          readCount === 1
+            readCount === 1)
         ) {
           // Use an unwrapped JSON-RPC error frame, as the app-server does.
           input.write(
-            `${JSON.stringify({ id: message.id, error: { code: -32000, message: "ROTATED_REFRESH_TOKEN_SECRET" } })}\n`,
+            `${JSON.stringify({ id: message.id, error: { code: -32603, message: kind === "workspace-routing-error" ? "workspace routing discovery failed" : rejectedRefresh } })}\n`,
           );
         } else if (kind === "refresh-error-still-unauthenticated") {
           input.write(
@@ -332,6 +338,21 @@ test("authentication bounds an account/read the app-server never answers", async
   );
 });
 
+test("workspace routing errors leave stored authentication alone", async () => {
+  const methods: string[] = [];
+  await assert.rejects(
+    ensureAuthenticated({
+      rpc: fakeRpc("workspace-routing-error", (method) => methods.push(method)),
+      log: silentLogger,
+      timeoutMs: 100,
+      interactive: false,
+      terminal: () => assert.fail("unexpected login prompt"),
+    }),
+    /workspace routing discovery failed/u,
+  );
+  assert.deepEqual(methods, ["account/read"]);
+});
+
 test("refresh errors log out before re-running the device-code login", async () => {
   const methods: string[] = [];
   const logs: Record<string, unknown>[] = [];
@@ -353,14 +374,14 @@ test("refresh errors log out before re-running the device-code login", async () 
   const unusableWarning = logs.find(
     (entry) => entry.event === "codex_auth_unusable",
   );
-  assert.deepEqual(unusableWarning?.rpc_code, -32000);
-  assert.doesNotMatch(
-    JSON.stringify(unusableWarning),
-    /ROTATED_REFRESH_TOKEN_SECRET/,
+  assert.equal(unusableWarning?.rpc_code, -32603);
+  assert.equal(
+    JSON.stringify(unusableWarning).includes(rejectedRefresh),
+    false,
   );
   assert.deepEqual(
     logs.find((entry) => entry.event === "codex_auth_unusable_detail")?.error,
-    "ROTATED_REFRESH_TOKEN_SECRET",
+    rejectedRefresh,
   );
 });
 

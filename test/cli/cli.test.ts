@@ -602,7 +602,7 @@ testWithPosixExecutable(
           onLine: (message) => `  if (${message}.method === "account/read") {
     const auth = fs.readFileSync(authPath, "utf8");
     if (auth === '{"kind":"dead"}') {
-      console.log(JSON.stringify({ id: ${message}.id, error: { code: -32000, message: "expired credential" } }));
+      console.log(JSON.stringify({ id: ${message}.id, error: { code: -32603, message: "Your access token could not be refreshed because your refresh token has expired. Please log out and sign in again." } }));
     } else if (auth === '{"kind":"fresh"}') {
       console.log(JSON.stringify({ id: ${message}.id, result: ${embeddedProtocolResults.authenticatedAccount} }));
     } else throw new Error("unexpected credential in seeded home");
@@ -694,7 +694,7 @@ testWithPosixExecutable(
           onLine: (message) => `  if (${message}.method === "account/read") {
     const auth = fs.readFileSync(authPath, "utf8");
     if (auth === '{"kind":"proxy-dead"}') {
-      console.log(JSON.stringify({ id: ${message}.id, error: { code: -32000, message: "expired credential" } }));
+      console.log(JSON.stringify({ id: ${message}.id, error: { code: -32603, message: "Your access token could not be refreshed because your refresh token has expired. Please log out and sign in again." } }));
     } else if (auth === '{"kind":"fresh"}') {
       console.log(JSON.stringify({ id: ${message}.id, result: ${embeddedProtocolResults.authenticatedAccount} }));
     } else throw new Error("newer proxy credential was replaced");

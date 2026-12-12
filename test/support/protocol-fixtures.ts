@@ -181,6 +181,7 @@ export function protocolThreadResumeResponse(
 export function protocolTurn(id: string, status: Turn["status"]): Turn {
   return {
     id,
+    clientTurnId: null,
     rootTurnId: null,
     items: [],
     itemsView: "full",
@@ -203,6 +204,7 @@ export function protocolThread(
     environments: null,
     originator: null,
     daybreakEnabled: null,
+    daybreakProgramPropagationEnrolled: null,
     sessionId: `session_${id}`,
     forkedFromId: null,
     attachedToThreadId: null,

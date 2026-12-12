@@ -56,7 +56,7 @@ The default local test command excludes `*.live.test.ts`, never makes a model ca
 
 The protocol cleanliness check seeds a temporary protocol root, regenerates there with the package-owned executable and version pin, compares the complete file set and contents, and removes the temporary root in a `finally` path. It never rewrites checked-in artifacts; `npm run generate:protocol` remains the explicit mutating command.
 
-From a repository checkout, `npm run models:live` lists full app-server model metadata without starting a model turn; add `-- --include-hidden` for hidden entries or `-- --json` for complete metadata. The [README](../README.md#whats-supported) owns the public `GET /v1/models` behavior, and [compatibility](compatibility.md#temporary-model-catalog-override) explains startup catalog refresh.
+From a repository checkout, `npm run models:live` lists full app-server model metadata without starting a model turn; add `-- --include-hidden` for hidden entries or `-- --json` for complete metadata. App-server can return bundled models when the remote catalog is unavailable, so a displayed slug alone does not prove account access. The [README](../README.md#whats-supported) owns the public `GET /v1/models` behavior, and [compatibility](compatibility.md#temporary-model-catalog-override) explains startup catalog refresh.
 
 ## Updating upstream Codex
 

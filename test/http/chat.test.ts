@@ -1232,6 +1232,10 @@ test.each([
   "modelNotFound",
   "policyCapacityUnavailable",
   "inferenceHookDenied",
+  "apiKeySpendLimitExceeded",
+  "projectSpendLimitExceeded",
+  "organizationSpendLimitExceeded",
+  "bioPolicy",
   "futurePolicyFailure",
   { futurePolicyFailure: { privateDetail: "synthetic" } },
 ])(
@@ -1295,7 +1299,11 @@ test("upstream history, item metadata, and prompt-only tool schemas remain priva
           completedAtMs: 2,
           phase: "final_answer",
           text: "Synthetic completed message.",
-          moderation: { moderated: false, display: null },
+          moderation: {
+            moderated: false,
+            display: null,
+            promptWellbeingResults: null,
+          },
           memoryCitation: null,
           delivery: null,
           questions: null,
@@ -1324,7 +1332,11 @@ test("upstream history, item metadata, and prompt-only tool schemas remain priva
     method: "turn/completed",
     params: {
       threadId: "thread",
-      turn: { ...protocolTurn("turn", "completed"), rootTurnId: "root_turn" },
+      turn: {
+        ...protocolTurn("turn", "completed"),
+        clientTurnId: "private-client-turn",
+        rootTurnId: "root_turn",
+      },
     },
   });
   assert.deepEqual(normalizer.normalize(completed.method, completed.params), [

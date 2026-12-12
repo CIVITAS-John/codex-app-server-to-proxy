@@ -28,7 +28,7 @@ Check status:
 
 ## Authentication
 
-The proxy signs in with a ChatGPT account — no API key is exchanged. The spawned Codex runs in a proxy-owned home under the [instance directory](#instance-directories) (override with `--codex-home`), isolated from any `~/.codex` install. On every startup, the proxy compares that home's `auth.json` with the existing `~/.codex/auth.json` (or `$CODEX_HOME/auth.json`) and adopts the source only when it is missing locally or the source is strictly newer. This newest-wins rule propagates a Codex CLI token refresh without replacing credentials the proxy refreshed more recently. If the available credentials are unusable, the proxy attempts one logout and runs the normal login flow instead of exiting:
+The proxy signs in with a ChatGPT account — no API key is exchanged. The spawned Codex runs in a proxy-owned home under the [instance directory](#instance-directories) (override with `--codex-home`), isolated from any `~/.codex` install. On every startup, the proxy compares that home's `auth.json` with the existing `~/.codex/auth.json` (or `$CODEX_HOME/auth.json`) and adopts the source only when it is missing locally or the source is strictly newer. This newest-wins rule propagates a Codex CLI token refresh without replacing credentials the proxy refreshed more recently. If Codex confirms a permanent token refresh failure, the proxy attempts one logout and runs the normal login flow. Workspace routing and other account lookup errors leave the stored login in place and keep the proxy unready.
 
 Choose the login flow with `--login <auto|device-code|browser>`:
 
@@ -56,7 +56,7 @@ The new default layout leaves old root-only state and the former shared `~/.code
 
 ### Temporary Responses Lite override
 
-For the pinned Codex `0.169.0` runtime, proxy startup installs a temporary [model catalog override](https://developers.openai.com/codex/config-reference/#configtoml) in the selected Codex home. It copies `models_cache.json` to `models.no-responses-lite.json`, sets `use_responses_lite` to `false` on every model entry, and removes `tool_mode` from entries that originally used Responses Lite. This keeps declared client functions available as direct Responses tools and allows parallel tool calls. The proxy adds a marked top-level `model_catalog_json` block to `config.toml`; the Responses Lite transformation never modifies the source cache.
+For the pinned Codex `0.177.3` runtime, proxy startup installs a temporary [model catalog override](https://developers.openai.com/codex/config-reference/#configtoml) in the selected Codex home. It copies `models_cache.json` to `models.no-responses-lite.json`, sets `use_responses_lite` to `false` on every model entry, and removes `tool_mode` from entries that originally used Responses Lite. This keeps declared client functions available as direct Responses tools and allows parallel tool calls. The proxy adds a marked top-level `model_catalog_json` block to `config.toml`; the Responses Lite transformation never modifies the source cache.
 
 On each new proxy process, a private app-server with a fresh temporary Codex home requests the current model catalog without starting a model turn. It uses the selected home's ordinary Codex settings but omits the static catalog override for this fetch. The proxy accepts its cache only when the pinned Codex version and a nonempty model list are present, atomically replaces the selected home's cache, rebuilds the override, and restarts app-server before reporting ready. If refresh fails, startup keeps the previous cache and logs a warning; a home without any usable override cannot become ready. The generated catalog remains fixed for that proxy process, changes affected models from code-mode-only to direct tool routing, and replaces any prior top-level `model_catalog_json` value in the selected Codex home. The opt-in live contract supplies explicit system instructions and requires one model turn to issue two independent client tool calls in the same batch. Parallel calls are permitted by the override; the model still chooses which calls to emit. Remove the patch when the pinned runtime can expose and batch those calls without it.
 
@@ -137,7 +137,7 @@ Model retrieval, deletion, and mutation endpoints are not supported.
 
 Harmless unsupported fields are ignored with one structured warning. Malformed or ambiguous input is rejected rather than approximated.
 
-`GET /v1/models` queries the active authenticated pinned app-server, aggregates every upstream `model/list` page, and returns only visible models. Each `id` is the Codex model slug accepted by the proxy. It starts zero Codex threads or turns. When the temporary Responses Lite override is installed, the response reflects its frozen catalog; otherwise it reflects app-server's ordinary catalog. `created: 0` and `owned_by: "openai"` are synthetic compatibility placeholders because app-server does not provide those fields.
+`GET /v1/models` queries the active authenticated pinned app-server, aggregates every upstream `model/list` page, and returns only visible models. Each `id` is the Codex model slug accepted by the proxy. It starts zero Codex threads or turns. When the temporary Responses Lite override is installed, the response reflects its frozen catalog; otherwise it reflects app-server's ordinary catalog. Catalog visibility does not guarantee that the provider will authorize inference for a model. `created: 0` and `owned_by: "openai"` are synthetic compatibility placeholders because app-server does not provide those fields.
 
 From a repository checkout, `npm run models:live` remains a hidden/full-metadata diagnostic rather than a public route. Add `-- --include-hidden` for hidden entries or `-- --json` for complete catalog metadata; it also starts zero model turns.
 
@@ -318,7 +318,7 @@ The request deadline aborts downstream work and closes any response that is stil
 | Browser login never appears       | `--login auto` selects device-code when stderr is not a TTY. Run in a foreground terminal, or restart with `--login browser` to force the flow.  |
 | Need to sign in without a browser | Start with `--login device-code` and keep stderr visible to copy the verification URL and one-time code.                                         |
 | Address already in use            | Choose another loopback `--port`                                                                                                                 |
-| `--codex-path` override rejected  | The override must report exactly `codex-cli 0.169.0` (the version bundled with this package); remove the flag to use the bundled executable      |
+| `--codex-path` override rejected  | The override must report exactly `codex-cli 0.177.3` (the version bundled with this package); remove the flag to use the bundled executable      |
 | Policy request denied             | Managed requirements disallow the value; the proxy never silently weakens policy                                                                 |
 
 For deeper diagnosis, temporarily add `--log-level debug`. All log levels are sensitive; debug adds more diagnostic detail.

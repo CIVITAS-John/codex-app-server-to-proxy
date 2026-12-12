@@ -342,6 +342,7 @@ const embeddedDeclinedRequests = JSON.stringify([
       threadId: "thread_decline",
       turnId: "turn_decline",
       serverName: "fixture",
+      environmentId: null,
       mode: "url",
       _meta: null,
       message: "Open the fixture URL.",
@@ -356,6 +357,7 @@ const embeddedDeclinedRequests = JSON.stringify([
       threadId: "thread_decline",
       turnId: "turn_decline",
       serverName: "fixture",
+      environmentId: null,
       mode: "openai/userVerification",
       _meta: null,
       title: "Synthetic verification",
@@ -1094,6 +1096,7 @@ testWithPosixExecutable(
           supportsIndependentSpeedModes: null,
           requirements: {
             modelProvider: null,
+            allowedModelProviders: null,
             modelProviders: null,
             allowedLoginMethods: null,
             cliAuthCredentialsStore: null,

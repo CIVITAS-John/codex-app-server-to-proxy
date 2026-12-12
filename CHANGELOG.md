@@ -4,6 +4,9 @@ All notable user-facing changes are recorded here. This project follows semantic
 
 ## Unreleased
 
+- Updated the `@openai/codex` runtime and generated experimental contract from `0.169.0` to `0.177.3`. The Responses Lite workaround stays in place, and existing proxy homes and continuation stores need no proxy migration.
+- Preserved stored credentials when app-server cannot resolve workspace routing. Automatic logout and sign-in recovery now require Codex to report a permanent token refresh failure.
+
 - Updated the `@openai/codex` runtime and generated experimental app-server contract from `0.163.0` to `0.169.0`. The Chat Completions interface, existing proxy homes, and continuation stores remain compatible. The Responses Lite workaround stays in place.
 
 - Updated the `@openai/codex` runtime and generated experimental app-server contract from `0.159.3` to `0.163.0`. Public Chat Completions shapes and persisted proxy state remain compatible; new upstream methods and metadata remain private. The Responses Lite workaround remains installed.

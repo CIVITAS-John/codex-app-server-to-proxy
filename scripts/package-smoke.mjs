@@ -231,7 +231,7 @@ if (process.argv.includes("--version")) {
 const cwd = process.cwd();
 const thread = {
   id: "thr_package_smoke", extra: null, sessionId: "session_package_smoke",
-  environments: null, originator: null, daybreakEnabled: null,
+  environments: null, originator: null, daybreakEnabled: null, daybreakProgramPropagationEnrolled: null,
   forkedFromId: null, attachedToThreadId: null, parentThreadId: null, preview: "", ephemeral: false,
   section: null, sectionEnteredAt: null, projectId: null,
   historyMode: "paginated", modelProvider: "openai", model: null, reasoningEffort: null,
@@ -241,7 +241,7 @@ const thread = {
   gitInfo: null, name: null, turns: []
 };
 const turn = (status) => ({
-  id: "turn_package_smoke", rootTurnId: null, items: [], itemsView: "full", status,
+  id: "turn_package_smoke", clientTurnId: null, rootTurnId: null, items: [], itemsView: "full", status,
   error: null, startedAt: null, completedAt: null, durationMs: null
 });
 const model = {
